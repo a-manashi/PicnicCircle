@@ -9,7 +9,7 @@ export async function logAuditEvent({
   newValues,
   metadata,
 }: {
-  action: 'CREATE' | 'READ' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT' | 'INVITE' | 'ACCEPT_INVITATION' | 'EXPORT' | 'IMPORT'
+  action: 'CREATE' | 'READ' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT' | 'INVITE' | 'ACCEPT_INVITATION' | 'EXPORT' | 'IMPORT' | 'CHECK_IN' | 'CHECK_OUT'
   resourceType: string
   resourceId: string
   oldValues?: Record<string, unknown>

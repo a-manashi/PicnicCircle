@@ -8,6 +8,9 @@ export type TransactionType = 'CONTRIBUTION' | 'EXPENSE' | 'REFUND' | 'ADJUSTMEN
 export type ExpenseCategory = 'FOOD' | 'DECORATION' | 'VENUE' | 'TRANSPORT' | 'ACTIVITIES' | 'MISC'
 export type PollType = 'SINGLE_CHOICE' | 'MULTI_CHOICE' | 'RANKED' | 'DATE_PICKER'
 export type NotificationType = 'INFO' | 'SUCCESS' | 'WARNING' | 'ERROR' | 'INVITATION' | 'REMINDER' | 'ANNOUNCEMENT'
+export type RegistrationStatus = 'DRAFT' | 'CONFIRMED' | 'CANCELLED'
+export type AttendanceStatus = 'NOT_CHECKED_IN' | 'CHECKED_IN' | 'CHECKED_OUT'
+export type ParticipantRole = 'ADULT' | 'CHILD'
 
 export interface Profile {
   id: string
@@ -218,6 +221,47 @@ export interface AuditLog {
   created_at: string
 }
 
+export interface PicnicRegistration {
+  id: string
+  picnic_id: string
+  family_id: string
+  registered_by: string
+  status: RegistrationStatus
+  total_adults: number
+  total_children: number
+  dietary_notes?: string
+  transport_needed: boolean
+  special_requests?: string
+  confirmed_at?: string
+  cancelled_at?: string
+  cancellation_reason?: string
+  created_at: string
+  updated_at: string
+}
+
+export interface RegistrationParticipant {
+  id: string
+  registration_id: string
+  family_member_id: string
+  role: ParticipantRole
+  attendance_status: AttendanceStatus
+  checked_in_at?: string
+  checked_out_at?: string
+  checked_in_by?: string
+  checked_out_by?: string
+  created_at: string
+  updated_at: string
+}
+
+export interface AttendanceLog {
+  id: string
+  registration_id: string
+  participant_id: string
+  action: 'CHECK_IN' | 'CHECK_OUT'
+  performed_by: string
+  created_at: string
+}
+
 // Composite types for joins
 export interface FamilyWithMembers extends Family {
   members: (FamilyMember & { profile: Profile })[]
@@ -228,6 +272,18 @@ export interface PicnicWithDetails extends Picnic {
   contributions: (Contribution & { profile: Profile })[]
   expenses: (Expense & { profile: Profile })[]
   albums: GalleryAlbum[]
+}
+
+export interface RegistrationWithParticipants extends PicnicRegistration {
+  participants: (RegistrationParticipant & {
+    family_member: FamilyMember & { profile: Profile }
+  })[]
+}
+
+export interface PicnicRegistrationWithStats extends PicnicRegistration {
+  participant_count: number
+  checked_in_count: number
+  checked_out_count: number
 }
 
 export interface UserWithRoles extends Profile {
@@ -322,6 +378,21 @@ export type Database = {
         Row: AuditLog
         Insert: Omit<AuditLog, 'id' | 'created_at'>
         Update: Partial<Omit<AuditLog, 'id' | 'created_at'>>
+      }
+      picnic_registrations: {
+        Row: PicnicRegistration
+        Insert: Omit<PicnicRegistration, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<PicnicRegistration, 'id' | 'created_at' | 'updated_at'>>
+      }
+      registration_participants: {
+        Row: RegistrationParticipant
+        Insert: Omit<RegistrationParticipant, 'id' | 'created_at' | 'updated_at'>
+        Update: Partial<Omit<RegistrationParticipant, 'id' | 'created_at' | 'updated_at'>>
+      }
+      attendance_logs: {
+        Row: AttendanceLog
+        Insert: Omit<AttendanceLog, 'id' | 'created_at'>
+        Update: Partial<Omit<AttendanceLog, 'id' | 'created_at'>>
       }
     }
   }

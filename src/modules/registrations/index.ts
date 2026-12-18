@@ -1,0 +1,82 @@
+// Registrations module exports - explicit re-exports to avoid duplicate export warnings
+export {
+  type RegistrationParticipant,
+  type PicnicRegistration,
+  type FamilyRegistrationWithParticipants,
+  type RegistrationStats,
+  type FamilyMemberWithProfile,
+} from './types';
+
+export {
+  registrationStatusSchema,
+  participantRoleSchema,
+  attendanceStatusSchema,
+  createRegistrationSchema,
+  updateRegistrationSchema,
+  addParticipantSchema,
+  checkInParticipantSchema,
+  checkOutParticipantSchema,
+  cancelRegistrationSchema,
+  confirmRegistrationSchema,
+  getRegistrationsFilterSchema,
+  listRegistrationsQuerySchema,
+  removeParticipantSchema,
+  registrationFiltersSchema,
+  checkInSchema,
+  checkOutSchema,
+  type CreateRegistrationInput,
+  type UpdateRegistrationInput,
+  type AddParticipantInput,
+  type CheckInParticipantInput,
+  type CheckOutParticipantInput,
+  type RemoveParticipantInput,
+  type CancelRegistrationInput,
+  type ConfirmRegistrationInput,
+  type GetRegistrationsFilter,
+  type ListRegistrationsQuery,
+  type RegistrationFilters,
+} from './validations';
+
+export {
+  createFamilyRegistration,
+  getFamilyRegistration,
+  getPicnicRegistrations,
+  getPicnicRegistrationStats,
+  confirmRegistration,
+  cancelRegistration,
+  addRegistrationParticipant,
+  removeRegistrationParticipant,
+  checkInParticipant,
+  checkOutParticipant,
+  getAttendanceLogs,
+  getFamilyMembersForRegistration,
+  getFamilyRegistrationsForPicnic,
+} from './queries';
+
+export {
+  createRegistrationAction,
+  getMyRegistrationAction,
+  getRegistrationsAction,
+  getRegistrationStatsAction,
+  updateRegistrationAction,
+  confirmRegistrationAction,
+  cancelRegistrationAction,
+  addParticipantAction,
+  removeParticipantAction,
+  checkInParticipantAction,
+  checkOutParticipantAction,
+  getAttendanceLogsAction,
+  getFamilyMembersForRegistrationAction,
+  getFamilyRegistrationsForPicnicAction,
+} from './actions';
+
+export {
+  type RegistrationPermissions,
+  getRegistrationPermissions,
+  getPicnicRegistrationPermissions,
+  canManageFamilyRegistration,
+  canViewFamilyRegistration,
+  canCreateRegistration,
+  canManageRegistration,
+  canManageAttendance,
+} from './permissions';

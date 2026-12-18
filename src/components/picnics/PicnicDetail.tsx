@@ -494,6 +494,14 @@ export function PicnicDetail({ picnic }: PicnicDetailProps) {
               <CardTitle className="text-lg">Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
+              <Button className="w-full justify-start gap-2" variant="outline" onClick={() => router.push(`/dashboard/picnics/${picnic.id}/registrations`)}>
+                <Users className="h-4 w-4" />
+                View Registrations
+              </Button>
+              <Button className="w-full justify-start gap-2" variant="outline" onClick={() => router.push(`/dashboard/picnics/${picnic.id}/attendance`)}>
+                <Calendar className="h-4 w-4" />
+                Manage Attendance
+              </Button>
               <Button className="w-full justify-start gap-2" variant="outline">
                 <Share2 className="h-4 w-4" />
                 Share on WhatsApp

@@ -10,6 +10,15 @@ export type RateLimitAction =
   | 'auth.accept-invitation'
   | 'invitations.create'
   | 'admin.bootstrap'
+  | 'registrations.create'
+  | 'registrations.list'
+  | 'registrations.update'
+  | 'registrations.cancel'
+  | 'registrations.confirm'
+  | 'registrations.add_participant'
+  | 'registrations.remove_participant'
+  | 'attendance.check_in'
+  | 'attendance.check_out'
 
 export interface RateLimitConfig {
   limit: number
@@ -25,6 +34,15 @@ export const RATE_LIMIT_DEFAULTS: Record<RateLimitAction, RateLimitConfig> = {
   'auth.accept-invitation': { limit: 10, windowSeconds: 60 * 60 },
   'invitations.create': { limit: 20, windowSeconds: 60 * 60 },
   'admin.bootstrap': { limit: 5, windowSeconds: 60 * 60 },
+  'registrations.create': { limit: 20, windowSeconds: 60 * 60 },
+  'registrations.list': { limit: 100, windowSeconds: 60 * 5 },
+  'registrations.update': { limit: 20, windowSeconds: 60 * 60 },
+  'registrations.cancel': { limit: 10, windowSeconds: 60 * 60 },
+  'registrations.confirm': { limit: 10, windowSeconds: 60 * 60 },
+  'registrations.add_participant': { limit: 30, windowSeconds: 60 * 60 },
+  'registrations.remove_participant': { limit: 30, windowSeconds: 60 * 60 },
+  'attendance.check_in': { limit: 50, windowSeconds: 60 * 10 },
+  'attendance.check_out': { limit: 50, windowSeconds: 60 * 10 },
 }
 
 export function getClientIp(request: NextRequest): string {
@@ -57,7 +75,8 @@ export function buildRateLimitBucketKey(
 
 /**
  * Shared rate limiting via Supabase RPC (Postgres-backed).
- * Falls open only when RATE_LIMIT_FAIL_OPEN=true (never default in production).
+ * Default is fail-closed (deny on error). Operators can opt into fail-open
+ * by setting RATE_LIMIT_FAIL_OPEN=true in the environment.
  */
 export async function checkSharedRateLimit(
   action: RateLimitAction,
@@ -66,6 +85,9 @@ export async function checkSharedRateLimit(
 ): Promise<{ allowed: boolean; bucketKey: string }> {
   const { limit, windowSeconds } = readConfig(action)
   const bucketKey = buildRateLimitBucketKey(action, ip, subject)
+
+  // Fail-closed by default: RATE_LIMIT_FAIL_OPEN must be explicitly 'true' to allow fail-open
+  const failOpen = process.env.RATE_LIMIT_FAIL_OPEN === 'true'
 
   try {
     const admin = createAdminClient()
@@ -77,19 +99,13 @@ export async function checkSharedRateLimit(
 
     if (error) {
       console.error('Rate limit check failed:', error.message)
-      if (process.env.RATE_LIMIT_FAIL_OPEN === 'true') {
-        return { allowed: true, bucketKey }
-      }
-      return { allowed: false, bucketKey }
+      return { allowed: failOpen, bucketKey }
     }
 
     return { allowed: Boolean(data), bucketKey }
   } catch (err) {
     console.error('Rate limit check threw:', err)
-    if (process.env.RATE_LIMIT_FAIL_OPEN === 'true') {
-      return { allowed: true, bucketKey }
-    }
-    return { allowed: false, bucketKey }
+    return { allowed: failOpen, bucketKey }
   }
 }
 

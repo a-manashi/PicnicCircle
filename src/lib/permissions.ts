@@ -44,8 +44,15 @@ export async function getCurrentUserWithRoles() {
   const { data: { user } } = await supabase.auth.getUser()
 
   if (!user) {
-    return { user: null, roles: [] }
+    return { user: null, profile: null, roles: [], familyMemberships: [] }
   }
+
+  // Get user profile
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single()
 
   // Get user roles
   const { data: roles } = await supabase
@@ -53,8 +60,16 @@ export async function getCurrentUserWithRoles() {
     .select('role')
     .eq('user_id', user.id)
 
+  // Get user family memberships with roles
+  const { data: familyMemberships } = await supabase
+    .from('family_members')
+    .select('family_id, role')
+    .eq('user_id', user.id)
+
   return {
     user,
-    roles: roles?.map(r => r.role) || []
+    profile,
+    roles: roles?.map(r => r.role) || [],
+    familyMemberships: familyMemberships?.map(fm => ({ family_id: fm.family_id, role: fm.role })) || []
   }
 }
